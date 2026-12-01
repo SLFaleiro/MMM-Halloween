@@ -32,6 +32,28 @@
     mask-position: center;	
 }
 
+/* Base snow particle styles */
+.particle.snow {
+    position: absolute;
+    background-color: var(--particle-color, #ffffff);
+    mask-image: var(--particle-asset);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+}
+
+/* Variant asset mappings housed in CSS */
+.particle.snow.snow-1 {
+    --particle-asset: url(assets/images/snow1.png);
+}
+
+.particle.snow.snow-2 {
+    --particle-asset: url(assets/images/snow2.png);
+}
+
+.particle.snow.snow-3 {
+    --particle-asset: url(assets/images/snow3.png);
+}
+
 /* Animation style settings for leaf and snow   */
 .particle.leaf,
 .particle.snow {
@@ -42,8 +64,7 @@
   TYPE B: Native-color asset particles (Bats, Ghosts, Snow)
   They use their own multi-colored images and completely ignore color variables.
 */
-.particle.bat,
-.particle.snow {
+.particle.bat {
     background: url('assets/images/cute-bat-3.png') no-repeat center;
     background-size: contain;
 	/* TODO add logid for ghosts and snow */
@@ -67,16 +88,23 @@
 /* Define the leaf or snow falling and swaying keyframes */
 @keyframes fallAndSway {
     0% { 
-        transform: translate3d(0, 0, 0) rotate(var(--rotation, 0deg)); 
+        transform: translate3d(0, -20vh, 0) rotate(var(--rotation, 0deg)); 
     }
-    33% { 
-        transform: translate3d(calc(var(--translateX) * 0.3), calc(var(--translateY) * 0.33), 0) rotate(calc(var(--rotation) + 20deg)); 
+    25% { 
+        /* Swing left */
+        transform: translate3d(calc(var(--translateX) * -0.5 * var(--sway-scale, 1)), calc(var(--translateY) * 0.25), 0) rotate(calc(var(--rotation) + 30deg)); 
     }
-    66% { 
-        transform: translate3d(calc(var(--translateX) * 0.8), calc(var(--translateY) * 0.66), 0) rotate(calc(var(--rotation) - 20deg)); 
+    50% { 
+        /* Swing right */
+        transform: translate3d(calc(var(--translateX) * 1.2 * var(--sway-scale, 1)), calc(var(--translateY) * 0.5), 0) rotate(calc(var(--rotation) - 20deg)); 
+    }
+    75% { 
+        /* Swing back left */
+        transform: translate3d(calc(var(--translateX) * 0.2 * var(--sway-scale, 1)), calc(var(--translateY) * 0.75), 0) rotate(calc(var(--rotation) + 40deg)); 
     }
     100% { 
-        transform: translate3d(var(--translateX), var(--translateY), 0) rotate(calc(var(--rotation) + 10deg)); 
+        /* Land at final destination */
+        transform: translate3d(calc(var(--translateX) * var(--sway-scale, 1)), var(--translateY), 0) rotate(calc(var(--rotation) + 10deg)); 
     }
 }
 

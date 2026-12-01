@@ -18,6 +18,7 @@ Module.register("MMM-SeasonalEffects", {
 		particleType: "bat", // options include "leaf", "bat", "ghost"
 		particleColors: [] // none.  If added in user config, it'll cycle through
 		// particleColors: ["#d97706", "#b45309", "#78350f", "#dc2626", "#eab308"] // Autumn colors
+		// colors for winter "#ffffff", "#e0f2fe", "#bae6fd"
 
     },
 
@@ -44,7 +45,13 @@ Module.register("MMM-SeasonalEffects", {
             const particle = document.createElement("div");
 			// Extensible class naming
 			particle.className = `particle ${this.config.particleType}`;
-            // particle.className = "particle";
+
+			// If it's snow, assign a random variant class for CSS to pick up
+            if (this.config.particleType === "snow") {
+				const totalVariants = 3; // number of files randomly choose
+                const snowVariant = Math.floor(Math.random() * totalVariants) + 1; // Picks 1, 2, or 3
+                particle.classList.add(`snow-${snowVariant}`);
+            }
 
             const size = Math.random() * (this.config.maxSize - this.config.minSize) + this.config.minSize;
             particle.style.width = `${size}px`;
@@ -95,12 +102,16 @@ Module.register("MMM-SeasonalEffects", {
             particle.style.setProperty('--translateX', `${translateX}vw`);
             particle.style.setProperty('--translateY', `${translateY}vh`);
 
-	    // Calculate random rotation within your config range + your static offset
+	    	// Calculate random rotation within your config range + your static offset
             const randomRotation = Math.random() * (this.config.maxRotation - this.config.minRotation) + this.config.minRotation;
             const totalRotation = randomRotation + this.config.imageOffset;
 		
-	    // Pass the rotation as a CSS variable instead of overwriting transform
+	    	// Pass the rotation as a CSS variable instead of overwriting transform
             particle.style.setProperty('--rotation', `${totalRotation}deg`);
+
+			// Particle sway during fall
+			const swayScale = Math.random() * 4.0 - 2.0; // Random multiplier between -2.0 and 2.0
+			particle.style.setProperty('--sway-scale', swayScale);
 
             // Calculate duration based on minSpeed and maxSpeed
             const duration = Math.random() * (this.config.maxSpeed - this.config.minSpeed) + this.config.minSpeed;
@@ -121,4 +132,15 @@ Module.register("MMM-SeasonalEffects", {
 
         return wrapper;
     },
+	// Lifecycle hooks go here at the bottom level of the object
+    suspend: function() {
+        const wrapper = document.querySelector(".seasonal-wrapper");
+        if (wrapper) wrapper.style.display = "none";
+    },
+
+    resume: function() {
+        const wrapper = document.querySelector(".seasonal-wrapper");
+        if (wrapper) wrapper.style.display = "block";
+    }
+
 });
